@@ -73,6 +73,16 @@ export default function StudentPortal({
     loadDashboard();
   }, [loadDashboard]);
 
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        loadDashboard();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [loadDashboard]);
+
   // Study Focus Timer loop
   useEffect(() => {
     if (!timerRunning) return;

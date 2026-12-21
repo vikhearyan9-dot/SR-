@@ -13,23 +13,47 @@ export function setStoredToken(token) {
   }
 }
 
+function appendTimestampParam(rawUrl) {
+  const hashIdx = rawUrl.indexOf('#');
+  const base = hashIdx === -1 ? rawUrl : rawUrl.slice(0, hashIdx);
+  const hash = hashIdx === -1 ? '' : rawUrl.slice(hashIdx);
+  const separator = base.includes('?')
+    ? base.endsWith('?') || base.endsWith('&')
+      ? ''
+      : '&'
+    : '?';
+  return `${base}${separator}t=${Date.now()}${hash}`;
+}
+
 export async function apiFetch(path, options = {}) {
+  const method = String(options.method || 'GET').toUpperCase();
+  const isGet = method === 'GET';
   const token = getStoredToken();
   const headers = {
     'Content-Type': 'application/json',
+    ...(isGet
+      ? {
+          'Cache-Control': 'no-store',
+          Pragma: 'no-cache',
+        }
+      : {}),
     ...(options.headers || {}),
   };
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const url = path.startsWith('http://') || path.startsWith('https://') ? path : `${API_BASE}${path}`;
+  const rawUrl =
+    path.startsWith('http://') || path.startsWith('https://') ? path : `${API_BASE}${path}`;
+  const url = isGet ? appendTimestampParam(rawUrl) : rawUrl;
 
   let res;
   try {
     res = await fetch(url, {
       ...options,
+      method,
       headers,
+      cache: isGet ? 'no-store' : options.cache || 'no-store',
       credentials: 'include',
     });
   } catch (err) {

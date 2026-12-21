@@ -4,6 +4,9 @@ import { Calendar as CalendarIcon } from 'lucide-react';
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function buildMonthGrid(monthKey) {
+  if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) {
+    return { label: '', cells: [] };
+  }
   const [year, month] = monthKey.split('-').map(Number);
   const firstDay = new Date(year, month - 1, 1);
   const daysInMonth = new Date(year, month, 0).getDate();

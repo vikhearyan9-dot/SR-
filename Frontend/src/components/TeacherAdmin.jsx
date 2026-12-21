@@ -66,6 +66,7 @@ export default function TeacherAdmin({ user, onLogout }) {
   const [markDrafts, setMarkDrafts] = useState({});
   const [savingMarks, setSavingMarks] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [toast, setToast] = useState('');
 
   const [revealedIds, setRevealedIds] = useState({});
@@ -157,6 +158,7 @@ export default function TeacherAdmin({ user, onLogout }) {
   }, [testDate, selectedClass, testSearch]);
 
   const loadAll = useCallback(async () => {
+    setLoadError('');
     try {
       await Promise.all([
         fetchStudents(),
@@ -166,6 +168,8 @@ export default function TeacherAdmin({ user, onLogout }) {
         fetchMessages(),
         fetchTestMarks(),
       ]);
+    } catch (err) {
+      setLoadError(err.message || 'Could not load admin dashboard data.');
     } finally {
       setLoading(false);
     }
@@ -370,7 +374,7 @@ export default function TeacherAdmin({ user, onLogout }) {
         body: JSON.stringify({
           targetType: msgTargetType,
           targetClass: msgTargetType === 'class' ? Number(msgTargetClass) : null,
-          targetStudentId: msgTargetType === 'student' ? Number(msgTargetStudentId) : null,
+          targetStudentId: msgTargetType === 'student' ? msgTargetStudentId || null : null,
           title: msgTitle.trim(),
           body: msgBody.trim(),
         }),
@@ -428,7 +432,7 @@ export default function TeacherAdmin({ user, onLogout }) {
     const entries = Object.entries(markDrafts)
       .filter(([, d]) => d.marksObtained !== '')
       .map(([studentId, d]) => ({
-        studentId: Number(studentId),
+        studentId,
         marksObtained: Number(d.marksObtained),
         remarks: d.remarks || '',
       }));
@@ -566,6 +570,19 @@ export default function TeacherAdmin({ user, onLogout }) {
           </div>
         )}
 
+        {loadError && (
+          <div className="rounded-[6px] bg-[var(--status-err-bg)] border border-[var(--status-err-border)] px-5 py-3.5 text-sm text-[var(--status-err-text)] flex flex-wrap items-center justify-between gap-3">
+            <span>{loadError}</span>
+            <button
+              type="button"
+              onClick={loadAll}
+              className="btn-secondary px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
         {/* Top Summary KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="paper-card p-4 sm:p-5">
@@ -574,7 +591,7 @@ export default function TeacherAdmin({ user, onLogout }) {
               <Users className="w-4 h-4 text-[var(--accent-primary)]" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mt-2">
-              {feesData.summary.totalStudents || students.length}
+              {feesData.summary.totalStudents ?? students.length}
             </div>
             <div className="text-[11px] text-[var(--text-secondary)] mt-1">
               {selectedClass ? `Class ${formatOrdinalClass(selectedClass)} Filter` : 'Classes 1st – 12th'}
@@ -637,7 +654,13 @@ export default function TeacherAdmin({ user, onLogout }) {
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  if (tab.id === 'students') fetchStudents();
+                  else if (tab.id === 'fees') fetchFees();
+                  else if (tab.id === 'holidays') fetchHolidays();
+                  else if (tab.id === 'messages') fetchMessages();
+                }}
                 className={`flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold cursor-pointer ${
                   active ? 'btn-primary' : 'btn-secondary text-[var(--text-secondary)]'
                 }`}
