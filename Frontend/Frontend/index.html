@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SR Class — Luxurious Study Sanctuary</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F4F1EA] text-[#1F2421] antialiased">
+    <div id="root"></div>
+    <script>
+      if (window.location.protocol === 'file:') {
+        document.getElementById('root').innerHTML =
+          '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F4F1EA;font-family:\'Plus Jakarta Sans\',-apple-system,BlinkMacSystemFont,sans-serif;padding:24px;">' +
+          '<div style="max-width:460px;background:#FCFBF7;border:1px solid #D8D2C5;border-radius:6px;padding:36px;text-align:center;box-shadow:2px 3px 0px rgba(31,36,33,0.08);">' +
+          '<p style="font-size:11px;letter-spacing:0.25em;text-transform:uppercase;color:#2D5A43;font-weight:700;margin:0 0 8px;">SR CLASS</p>' +
+          '<h1 style="font-size:26px;margin:0 0 12px;color:#1F2421;">Open via Local Server</h1>' +
+          '<p style="font-size:14px;line-height:1.6;color:#5C635E;margin:0 0 22px;">Double-clicking <code>index.html</code> directly blocks the app database and 3D scripts in Chrome. Please double-click <b>Start SR Class.bat</b> in this folder or open the link below:</p>' +
+          '<a href="http://localhost:5000" style="display:inline-block;background:#2D5A43;color:#FCFBF7;border:1px solid #214533;text-decoration:none;padding:12px 24px;border-radius:5px;font-size:14px;font-weight:600;box-shadow:1px 2px 0px rgba(31,36,33,0.09);">Open http://localhost:5000</a>' +
+          '</div></div>';
+      }
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
